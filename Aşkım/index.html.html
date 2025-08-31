@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yusuf & Yağmur Galaksisi</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap">
+  <style>
+    html,body{margin:0;padding:0;width:100vw;height:100vh;overflow:hidden;box-sizing:border-box;}
+    body{
+      font-family:'Comic Neue', cursive;
+      background:#1a0136;
+      color:#fff;
+      width:100vw;height:100vh;
+      user-select:none;
+    }
+    /* Şifre ekranı */
+    #passScreen{
+      position:fixed;z-index:3000;left:0;top:0;width:100vw;height:100vh;
+      background:linear-gradient(135deg,#0e0120 0%,#340a32 100%);
+      display:flex;align-items:center;justify-content:center;flex-direction:column;
+      transition:opacity 1s;
+    }
+    #passBox{
+      background:#20002d;padding:42px 42px 28px 42px;border-radius:30px;
+      box-shadow:0 6px 48px 0 rgba(60,0,100,0.39);
+      display:flex;flex-direction:column;align-items:center;
+    }
+    #passBox h2{color:#fff;font-size:2em;margin-bottom:20px;font-weight:bold;letter-spacing:1.1px;}
+    #passBox label{color:#fff;font-size:1.1em;}
+    #passwordInput{
+      margin-top:10px;margin-bottom:16px;font-size:1.2em;padding:10px 18px;border-radius:12px;border:1px solid #e0b0ff;
+      background:#2d1541;color:#fff;outline:none;
+    }
+    #passBtn{
+      font-size:1.1em;font-weight:bold;background:linear-gradient(90deg,#bc52e4 10%,#ff6bff 90%);
+      color:#fff;padding:10px 40px;border:none;border-radius:13px;cursor:pointer;margin-top:7px;
+      box-shadow:0 2px 26px #e06bff40;transition:background .18s;
+    }
+    #passBtn:hover{background:linear-gradient(90deg,#ff6bff 10%,#bc52e4 90%);}
+    #passError{margin-top:10px;color:#ffb4fa;font-size:1em;font-weight:bold;display:none;}
+    #hintBtn{
+      margin-top:10px;
+      background:linear-gradient(90deg,#5c1c74 15%,#c472ff 90%);
+      color:#fff;
+      border:none;
+      border-radius:8px;
+      padding:7px 22px;
+      font-size:1em;
+      cursor:pointer;
+      display:none;
+      font-weight:bold;
+      letter-spacing:.04em;
+    }
+    #hintText{
+      margin-top:10px;
+      color:#ffe6fe;
+      font-size:1em;
+      background:#3c0a54;
+      border-radius:10px;
+      padding:8px 18px;
+      display:none;
+    }
+    #entryScreen{
+      position:fixed;top:0;left:0;width:100vw;height:100vh;
+      background:radial-gradient(ellipse at 70% 30%,#26004d 0%,#120033 70%);
+      z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;transition:opacity 1.5s;
+    }
+    #entryBox{
+      background:#190025;padding:40px 32px 32px 32px;border-radius:32px;
+      box-shadow:0 6px 48px 0 rgba(60,0,100,0.45),0 0 0 0;
+      display:flex;flex-direction:column;align-items:center;gap:22px;min-width:240px;position:relative;
+    }
+    #entryBox h1{color:#f3c5ff;margin:0 0 12px 0;font-size:2.3em;letter-spacing:1.3px;font-weight:bold;text-shadow:0 2px 20px #7e1fffaa;}
+    #entryBox p{color:#fff;font-size:1.09em;margin:0 0 10px 0;letter-spacing:0.2px;opacity:.92;}
+    #startJourneyBtn{
+      background:linear-gradient(90deg,#6e0dd0 20%,#ff6bff 80%);
+      color:#fff;
+      border:none;
+      border-radius:17px;
+      padding:17px 40px;
+      font-size:1.15em;
+      margin-top:10px;
+      cursor:pointer;
+      font-weight:bold;
+      letter-spacing:1.1px;
+      box-shadow:0 2px 26px #e06bff40;
+      transition:0.18s;
+    }
+    #startJourneyBtn:hover{ background:linear-gradient(90deg,#7b26d7 20%,#ff8bff 80%); }
+    #warpUniverse{
+      position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:2999;display:none;pointer-events:none;
+      background:radial-gradient(ellipse at center,#210050 0%,#050017 100%);
+      overflow:hidden;
+    }
+    .warp-star{
+      position:absolute;background:white;border-radius:50%;opacity:0.83;pointer-events:none;
+    }
+    .warp-ring{
+      position:absolute;border-radius:50%;border:3px solid #cfc8ff33;
+      width:90px;height:90px;left:50%;top:50%;transform:translate(-50%,-50%) scale(1);opacity:.18;pointer-events:none;animation:ringExpand 2.5s cubic-bezier(.7,0,.7,1) 1;
+    }
+    @keyframes ringExpand{0%{transform:translate(-50%,-50%) scale(1);opacity:0.5;}50%{opacity:.5;}100%{transform:translate(-50%,-50%) scale(13);opacity:0;}}
+    .warp-galaxy{
+      position:absolute;left:50%;top:50%;pointer-events:none;width:650px;height:650px;transform:translate(-50%,-50%);
+      border-radius:50%;opacity:0.13;
+      background:conic-gradient(from 0deg, #ffb4fa 0 20deg, #e0b0ff 20deg 55deg, #b6e0ff 55deg 130deg, #fff 130deg 170deg, #ffb4fa 170deg 360deg);
+      filter:blur(25px);
+      animation:galaxySpin 7s linear infinite;
+    }
+    @keyframes galaxySpin{0%{transform:translate(-50%,-50%) rotate(0);}100%{transform:translate(-50%,-50%) rotate(1turn);}
+    }
+    #bgNebula{
+      position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:0;pointer-events:none;
+      background:radial-gradient(ellipse at 60% 40%,#bc52e4cc 0%,#270127 60%,#1a0136 100%);
+      overflow:hidden;
+    }
+    .nebula{
+      position:absolute;border-radius:50%;pointer-events:none;filter:blur(55px) brightness(1.1);
+      opacity:0.2;mix-blend-mode:screen;animation:nebulaMove 20s linear infinite alternate;
+    }
+    @keyframes nebulaMove{0%{transform:scale(1) translateY(0);}100%{transform:scale(1.15) translateY(-40px);}}
+    .starParallax{
+      position:absolute;border-radius:50%;background:#fff;pointer-events:none;opacity:.82;filter:blur(0.2px);z-index:1;transition:box-shadow .6s;
+    }
+    .starParallax.bright{box-shadow:0 0 17px 5px #fff7,0 0 32px 12px #ffcbfc36;opacity:1;}
+    .shootingStar{position:absolute;width:2.5px;height:2.5px;border-radius:50%;background:#fff;box-shadow:0 0 17px 8px #fff7,0 0 42px 22px #e0b0ff17;pointer-events:none;z-index:9;}
+    .karikatur{
+      width:150px;position:fixed;left:2vw;top:12vh;z-index:1100;border-radius:50%;background:#fff0;
+      box-shadow:0 0 38px 12px #b67aff30;animation:bounce 2.5s infinite;display:none;
+    }
+    @keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-18px);}}
+    #sceneOverlay{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:10;pointer-events:none;background:radial-gradient(ellipse at 60% 50%, #d8b2ff1e 0%, #a600ff13 70%, #0000 100%);}
+    #vignette{pointer-events:none;z-index:100;position:fixed;left:0;top:0;width:100vw;height:100vh;background:radial-gradient(ellipse at center, #0000 55%, #1a0136de 100%);}
+    #headerArea{
+      z-index:3001;position:fixed;left:50%;top:1.8%;transform:translateX(-50%);
+      font-size:2em;color:#ffbcff;font-weight:bold;background:rgba(32,0,56,0.82);border-radius:23px;
+      padding:16px 32px 10px 32px;box-shadow:0 0 30px #b67aff40;text-align:center;letter-spacing:.04em;
+      border:2.2px solid #ffb4fa66;text-shadow:0 2px 12px #a600ff55;
+    }
+    #headerArea span{color:#fff;display:block;font-size:1.08em;font-weight:normal;margin-top:7px;letter-spacing:.01em;min-height:38px;transition:opacity .7s;}
+    #musicMenu{
+      position:fixed;right:2vw;top:2vh;z-index:4000;background:rgba(50,0,60,0.91);border-radius:14px;box-shadow:0 0 12px #b67aff44;
+      padding:7px 16px 7px 13px;display:flex;align-items:center;gap:10px;font-size:1.1em;border:1.3px solid #ffb4fa55;color:#fff;opacity:.93;
+    }
+    #musicMenu select{font-size:.9em;border-radius:6px;border:none;background:#e0b0ff1a;color:#fff;padding:3px 14px;outline:none;font-family:'Comic Neue', cursive;}
+    #mainMessage{
+      z-index:2002;
+      position:fixed;
+      left:50%;top:8.5vh;transform:translateX(-50%);
+      font-size:1.35em;font-weight:bold;color:#fff;text-shadow:0 0 10px #a600ff88,0 2px 0 #1a0136,0 0 18px #fff6;
+      letter-spacing:.035em;background:rgba(32,0,56,0.82);padding:16px 28px;border-radius:22px;border:none;box-shadow:0 0 20px #2e0036aa;opacity:0;transition:opacity 1.2s;display:block;
+    }
+    #mainMessage.visible { opacity:1; }
+    #msgBoard{z-index:2002;position:fixed;left:50%;top:20vh;transform:translateX(-50%);width:clamp(260px,60vw,760px);min-height:180px;min-width:220px;display:flex;flex-direction:column;align-items:center;gap:18px;background:none;border-radius:18px;box-shadow:none;padding:21px 8vw 20px 8vw;opacity:0;transition:opacity 1.2s;}
+    #msgBoard.visible { opacity:1; }
+    .messageMove{animation:msgFloat 15s cubic-bezier(.15,.6,.70,1) forwards;z-index:3000;position:relative;background:rgba(32,0,56,0.87);border-radius:13px;box-shadow:0 0 18px #a600ff33;border:none;padding:18px 32px;font-size:1.18em;color:#fff;text-align:center;margin:8px 0;line-height:1.5em;}
+    @keyframes msgFloat{0%{opacity:0;}7%{opacity:1;}90%{opacity:1;}100%{opacity:0;}}
+    #loveButtons{position:fixed;right:4vw;bottom:6vh;z-index:2100;display:flex;flex-direction:column;gap:15px;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity 1.5s;}
+    #loveButtons.visible{opacity:1;pointer-events:all;}
+    .love-btn{background:linear-gradient(90deg,#ff6bff 5%, #bc52e4 95%);color:#fff;border:none;border-radius:18px;padding:13px 26px;font-size:1.12em;font-weight:bold;box-shadow:0 0 14px #a600ff44;cursor:pointer;transition:transform .13s, background .2s;letter-spacing:.05em;outline:none;border:2px solid #fff3;}
+    .love-btn:hover{background:linear-gradient(90deg,#bc52e4 5%, #ff6bff 95%);transform:scale(1.09) rotate(-2deg);}
+    #surpriseMessage{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(32,0,56,0.95);color:#fff;padding:45px 42px 35px 42px;font-size:2em;font-weight:bold;border-radius:32px;z-index:3000;box-shadow:0 0 80px #a600ff66, 0 0 30px #fff2;border:3px solid #e0b0ff;display:none;animation:popin .8s cubic-bezier(.59,-0.17,.44,1.36);text-align:center;}
+    @keyframes popin{0%{transform:translate(-50%,-50%) scale(.6);opacity:0;}70%{transform:translate(-50%,-50%) scale(1.12);opacity:1;}100%{transform:translate(-50%,-50%) scale(1);}
+    }
+    .heartRain{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:3000;}
+    /* Galeri ve sesli mesaj modalı */
+    #voiceBtn{
+      position:fixed;top:2vh;right:16vw;z-index:4100;
+      background:linear-gradient(90deg,#ffb4fa 10%,#a600ff 90%);
+      color:#fff;border:none;border-radius:16px;padding:10px 20px;font-size:1em;font-weight:bold;
+      box-shadow:0 0 18px #a600ff44;cursor:pointer;transition:transform .13s, background .2s;letter-spacing:.05em;outline:none;border:2px solid #fff3;
+    }
+    #voiceBtn:hover{background:linear-gradient(90deg,#bc52e4 20%,#ffb4fa 100%);transform:scale(1.04);}
+    #voiceModal{display:none;position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:4200;background:rgba(24,0,36,0.85);align-items:center;justify-content:center;}
+    #voiceModal .content{
+      background:rgba(32,0,56,0.96);border-radius:20px;padding:32px 18px 24px 18px;box-shadow:0 0 24px #b67aff88;position:relative;text-align:center;
+    }
+    #voiceModal h2{color:#ffb4fa;margin-bottom:16px;}
+    #voiceModal audio{width:90%;margin-top:12px;}
+    #voiceModal .close{position:absolute;right:14px;top:12px;color:#ffb4fa;background:none;border:none;font-size:2em;cursor:pointer;font-weight:bold;}
+    #galleryBtn{
+      position:fixed;left:2vw;bottom:3vh;z-index:4100;
+      background:linear-gradient(90deg,#e0b0ff 40%,#6e0dd0 95%);
+      color:#fff;border:none;border-radius:16px;padding:12px 20px;font-size:1em;font-weight:bold;box-shadow:0 0 18px #a600ff44;cursor:pointer;transition:transform .13s, background .2s;letter-spacing:.05em;outline:none;border:2px solid #fff3;
+    }
+    #galleryBtn:hover{background:linear-gradient(90deg,#bc52e4 20%,#ffb4fa 100%);transform:scale(1.04);}
+    #galleryModal{
+      display:none;position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:4200;background:rgba(24,0,36,0.92);align-items:center;justify-content:center;
+    }
+    #galleryModal .content{
+      background:rgba(32,0,56,0.95);border-radius:25px;padding:36px 24px 24px 24px;min-width:320px;max-width:90vw;box-shadow:0 0 44px #b67aff88;text-align:center;position:relative;
+    }
+    #galleryModal h2{color:#ffb4fa;margin-bottom:18px;}
+    #galleryModal .close{
+      position:absolute;right:14px;top:12px;color:#ffb4fa;background:none;border:none;font-size:2em;cursor:pointer;font-weight:bold;
+    }
+    #galleryImages{
+      display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-items:center;margin-top:12px;
+    }
+    .gallery-photo{
+      width:120px;height:120px;object-fit:cover;border-radius:17px;box-shadow:0 0 24px #a600ff33;border:2.5px solid #e0b0ff77;background:#fff;cursor:pointer;transition:transform .15s;
+    }
+    .gallery-photo:hover{transform:scale(1.07);}
+    @media (max-width:700px){#galleryImages{gap:7px;}.gallery-photo{width:70px;height:70px;}}
+    #bigPhotoModal{display:none;position:fixed;z-index:4300;left:0;top:0;width:100vw;height:100vh;background:rgba(0,0,0,0.9);align-items:center;justify-content:center;}
+    #bigPhotoModal img{max-width:90vw;max-height:80vh;border-radius:24px;box-shadow:0 0 50px #fff;}
+    #bigPhotoModal .close{position:absolute;right:24px;top:14px;color:#fff;background:none;border:none;font-size:2.6em;cursor:pointer;}
+    @media (max-width:700px){
+      #headerArea{font-size:1.1em;padding:8px 5vw;}
+      #mainMessage{font-size:1em;}
+      #msgBoard{padding:8px 2vw;}
+      .karikatur{width:70px;}
+      #loveButtons{gap:10px; right:2vw; bottom:2vh;}
+      #surpriseMessage{font-size:1.1em; padding:12px 3vw;}
+      #musicMenu{padding:6px 8px;}
+    }
+  </style>
+</head>
+<body>
+<!-- Şifre ekranı -->
+<div id="passScreen">
+  <form id="passBox" onsubmit="return false;">
+    <h2>Yolculuğa Başlamadan Önce</h2>
+    <label for="passwordInput">Sihirli şifre nedir?</label>
+    <input id="passwordInput" type="password" autocomplete="off" autofocus>
+    <button id="passBtn" type="submit">Devam Et</button>
+    <div id="passError"></div>
+    <button id="hintBtn" type="button">İpucu İste</button>
+    <div id="hintText">Heryerde kullandığın şifren (e-devlet şifren belkide🙄😤)</div>
+  </form>
+</div>
+<div id="bgNebula"></div>
+<div id="sceneOverlay"></div>
+<div id="vignette"></div>
+<div id="headerArea">
+  Yusuf & Yağmur
+  <span id="headerMsg">“Galaksiler arasında kaybolsak da, kalbim hep sana döner.”</span>
+</div>
+<div id="musicMenu">
+  <span>Şarkı:</span>
+  <select id="musicSelect">
+    <option value="music1">Raven</option>
+    <option value="music2">Somethings About You</option>
+    <option value="music3">Only İn My Dreams</option>
+  </select>
+</div>
+<div id="mainMessage">
+  <span>Bu yolculukta en parlak yıldız, benim kalbimden senin kalbine giden yol.</span>
+</div>
+<div id="msgBoard"></div>
+<img src="karikatur.png" alt="Karikatür" class="karikatur" id="karikatur">
+<div id="loveButtons">
+  <button class="love-btn" onclick="showSurprise()">Sürpriz!</button>
+  <button class="love-btn" onclick="heartRain()">Seni Çok Seviyorum 💜</button>
+  <button class="love-btn" onclick="showStars()">Yıldızlar Senin İçin</button>
+  <button class="love-btn" onclick="makeWish()">Birlikte Dilek Tut</button>
+</div>
+<div id="surpriseMessage"></div>
+<div class="heartRain" id="heartRain"></div>
+<!-- Sağ üstte sesli mesaj -->
+<button id="voiceBtn">Sesli Mesaj 🎤</button>
+<div id="voiceModal">
+  <div class="content">
+    <button class="close" onclick="closeVoice()">&times;</button>
+    <h2>ÖZLEDİMMMM AYY BAYILIRIM YERİM NOMNOMNOM AŞKIMMMM</h2>
+    <audio id="voiceAudio" controls>
+      <source src="sesli-mesaj.mp3" type="audio/mpeg">
+      Tarayıcınız ses çaları desteklemiyor.
+    </audio>
+  </div>
+</div>
+<!-- Sol altta galeri -->
+<button id="galleryBtn">Anılar 📸</button>
+<div id="galleryModal">
+  <div class="content">
+    <button class="close" onclick="closeGallery()">&times;</button>
+    <h2>Birlikte Anılarımız</h2>
+    <div id="galleryImages">
+      <img class="gallery-photo" src="ani1.jpg" alt="Anı 1">
+      <img class="gallery-photo" src="ani2.jpg" alt="Anı 2">
+      <img class="gallery-photo" src="ani3.jpg" alt="Anı 3">
+      <!-- Daha fazla fotoğraf ekleyebilirsin -->
+    </div>
+  </div>
+</div>
+<div id="bigPhotoModal">
+  <button class="close" onclick="closeBigPhoto()">&times;</button>
+  <img id="bigPhoto" src="" alt="Anı Büyük">
+</div>
+<div id="entryScreen">
+  <div id="entryBox">
+    <h1>Evrenler Arası Yolculuk 🚀</h1>
+    <p>
+      <b>Hazır mısın?</b><br>
+      Yıldızların ötesinde, iki kalbin kesiştiği o sonsuzlukta bir yolculuğa çıkıyoruz.<br>
+      <span style="color:#e0b0ff; font-weight:bold;">
+        Hayalinle başlıyor her gece, umutla bitiyor her sabah.<br>
+        Birlikte, evrenin en güzel köşesine gitmeye...
+      </span>
+    </p>
+    <button id="startJourneyBtn">Kalbimin Derinlerine...</button>
+  </div>
+</div>
+<div id="warpUniverse"></div>
+<audio id="bgMusic" src="music1.mp3" loop></audio>
+<audio id="bgMusic2" src="music2.mp3" loop></audio>
+<audio id="bgMusic3" src="music3.mp3" loop></audio>
+<script>
+// --- SESLİ MESAJ MODAL ---
+document.getElementById('voiceBtn').onclick = () => {document.getElementById('voiceModal').style.display='flex';}
+function closeVoice(){
+  document.getElementById('voiceModal').style.display='none';
+  const audio = document.getElementById('voiceAudio');
+  audio.pause(); audio.currentTime=0;
+}
+// --- GALERİ MODAL VE BÜYÜTME ---
+document.getElementById('galleryBtn').onclick = () => {document.getElementById('galleryModal').style.display='flex';}
+function closeGallery(){document.getElementById('galleryModal').style.display='none';}
+document.querySelectorAll('.gallery-photo').forEach(img=>{
+  img.onclick = function(){
+    document.getElementById('bigPhoto').src = this.src;
+    document.getElementById('bigPhotoModal').style.display = 'flex';
+  }
+});
+function closeBigPhoto(){document.getElementById('bigPhotoModal').style.display='none';}
+// --- KALAN TÜM EFECT, ANİMASYON, ŞİFRE, GİRİŞ, MÜZİK, AŞK BUTONU KODLARI ---
+const headerMsgs = [
+  "“Galaksiler arasında kaybolsak da, kalbim hep sana döner.”",
+  "“Bir yıldız gibi parlıyorsun gecemde, Yağmur.”",
+  "“Kainatta milyarlarca yıldız var, ama benim galaksimde sadece sen varsın.”",
+  "“Sonsuz bir evrende en gerçek mucizemsin.”",
+  "“Gözlerin, yıldızlar kadar parlak ve umut dolu.”",
+  "“Seninle gökyüzüne bakınca, bütün dileklerim gerçek olur gibi.”",
+  "“Her yıldız kayışında, seni biraz daha çok seviyorum.”",
+  "“Yağmur olsan bulut olurum, yıldız olsan gece. Hep yanında, hep seninle.”",
+  "“İkimizin hikayesi, yıldızların bile yazmak isteyeceği bir masal.”"
+];
+let headerIdx = 0;
+function cycleHeaderMsg(){
+  headerIdx = (headerIdx+1)%headerMsgs.length;
+  let header = document.getElementById('headerMsg');
+  header.style.opacity = 0;
+  setTimeout(()=>{
+    header.innerHTML = headerMsgs[headerIdx];
+    header.style.opacity = 1;
+  }, 600);
+}
+setInterval(cycleHeaderMsg, 10000);
+
+const mesajlar = [
+`Bazen bir yıldız kayar geceme, ismini fısıldar rüzgâr. Hayatımda senin gibi parlayan başka bir galaksi yok. Her sabah, umudumun adı sensin Yağmur.`,
+`Koca evrende milyonlarca yıldız var ama sadece biri her gece kalbimi aydınlatıyor. O da sensin. Bazen adını bir yıldızın kuyruğunda gökyüzüne yazarım.`,
+`Birlikte olduğumuz anlar, evrenin sonsuzluğunda parlayan bir iz gibi. Geceye huzur, yarına umut oluyorsun. Seninle her şey başka güzel Yağmur.`,
+`Sen yanımdayken, yıldızlar bile kıskanır bizim gülüşümüzü. Bir bakışın galaksileri aydınlatır, bir gülüşün tüm evreni güzelleştirir.`,
+`Bazen sadece susmak isterim yıldızların altında. Çünkü kelimeler yetmez, hissettiklerimi anlatmaya. Yanımda sen, üstümde gökyüzü, içimde sonsuzluk.`,
+`Her yıldız kayışında bir dilek tutuyorum: Hep yanında olayım, elini bırakmayayım. Çünkü bu evrende en çok sana yakışıyor yıldızlar Yağmur.`,
+`Birlikte hayal ettiğimiz galaksilerde, el ele yürümek istiyorum. Yağmur, evrende bir yere aitsem, orası senin yanındır.`,
+`Yıldızlar yolunu kaybetse de, ben hep seni bulurum. Çünkü kalbimdeki pusula, sadece sana döner.`,
+`İki kalbin çekim gücü, galaksileri bile kıskandırır. Bazen uzak görünürsün ama bil ki, her gece yıldızlara bakınca seni hissediyorum.`,
+`Seninle var olmak, evrendeki tüm yıldızlara sahip olmak gibi. Bazen adını gökyüzüne fısıldıyor rüzgar: “Yağmur, Yağmur…”`,
+`Birlikte olduğumuz her an, bir yıldız daha parlıyor içimde. Seninle sonsuzluğa yolculuk, bana verilen en güzel armağan.`,
+`Seninle kaybolmak bile güzel; çünkü biliyorum ki sonunda ikimizin buluşacağı bir yıldız var.`,
+`Yağmur, gecenin en karanlık anında bile senin ışığın yolumu bulduruyor. Seninle her şeyin anlamı başka.`,
+`Evrenin en uzak köşesinde bile olsam, kalbim her zaman sana döner. Çünkü aşkın, yolları birleştirir.`
+];
+
+const surpriseList = [
+  '💜 En beklenmedik anda aklıma düşüyorsun, <br> ve her seferinde içim sıcacık oluyor.',
+  '💫 Bazen sadece göz göze gelmek, <br> bütün cümlelerden daha anlamlı.',
+  '🌸 Birlikte yaşlanmak değil aslında hayalim, <br> her gün yeniden sevmek seni.',
+  '⭐ Bu yolculuk, seninle olduğu için anlamlı.',
+  '🪐 Kalbimde açan bir çiçeksin, her zaman taze.',
+  '💖 Bazen bir mesaj, bir dokunuş kadar yakın hissettiriyor.',
+  '✨ Her şeyin ötesinde, yanımda olman yeter.',
+  '🌌 Geceleri yıldızlara bakarken, en parlak olanı buluyorum.<br> Ve biliyorum, o sensin.',
+  '🫶 Sadece yanında huzurlu olmayı değil, yanında kendimi de bulmayı seviyorum.',
+  '🦋 Bazen bir tebessümün yeter, tüm karanlığı aydınlatmaya.'
+];
+const wishList = [
+  "Birlikte bir dilek tuttuk: Her sabah birbirimize uyanmak.",
+  "Evrenin en parlak yıldızı, birlikte tuttuğumuz dileğin işareti olsun.",
+  "Her yıldız kayışında, ikimizin yolunun hep birleşmesini diledim.",
+  "Ellerimizi bırakmadan, sonsuzluğa birlikte yürüyelim.",
+  "Gecenin sessizliğinde, aynı yıldızda buluşmak dileğiyle."
+];
+
+let passTries = 0;
+const passScreen = document.getElementById('passScreen');
+const passwordInput = document.getElementById('passwordInput');
+const passBtn = document.getElementById('passBtn');
+const passError = document.getElementById('passError');
+const hintBtn = document.getElementById('hintBtn');
+const hintText = document.getElementById('hintText');
+hintBtn.onclick = function(){
+  hintText.style.display = 'block';
+};
+passBtn.onclick = function(){
+  if(passwordInput.value === "ucamiyomyaw666"){
+    passScreen.style.opacity=1;
+    setTimeout(()=>{passScreen.style.opacity=0;},40);
+    setTimeout(()=>{passScreen.style.display="none";},900);
+  } else {
+    passTries++;
+    passError.innerText = "Şifre yanlış 🙃";
+    passError.style.display = "block";
+    passwordInput.value = "";
+    passwordInput.focus();
+    if(passTries>=3) hintBtn.style.display = "block";
+  }
+}
+passwordInput.addEventListener("keyup",function(e){
+  passError.style.display="none";
+  if(e.key==="Enter") passBtn.click();
+});
+
+const entryScreen = document.getElementById('entryScreen');
+const startJourneyBtn = document.getElementById('startJourneyBtn');
+const warpUniverse = document.getElementById('warpUniverse');
+startJourneyBtn.onclick = () => {
+  entryScreen.style.opacity = 1;
+  setTimeout(()=>{entryScreen.style.opacity = 0;}, 50);
+  setTimeout(()=>{
+    entryScreen.style.display = "none";
+    startWarpUniverse();
+  }, 1100);
+};
+function startWarpUniverse(){
+  warpUniverse.style.display = "block";
+  createGalaxy();
+  createWarpRings();
+  createWarpStars();
+  setTimeout(()=>{
+    warpUniverse.style.opacity = 1;
+    setTimeout(()=>{
+      warpUniverse.style.transition="opacity 1.5s"; warpUniverse.style.opacity = 0;
+    }, 3900);
+    setTimeout(()=>{
+      warpUniverse.style.display = "none";
+      showKarikatur();
+      document.getElementById('mainMessage').classList.add('visible');
+      document.getElementById('msgBoard').classList.add('visible');
+      document.getElementById('loveButtons').classList.add('visible');
+      setTimeout(()=>{playMusic();}, 500);
+      showMessage();
+      setInterval(showMessage, 15000);
+    }, 5400);
+  }, 100);
+}
+function createGalaxy(){
+  const galaxy = document.createElement('div');
+  galaxy.className = "warp-galaxy";
+  warpUniverse.appendChild(galaxy);
+  setTimeout(()=>galaxy.remove(), 5400);
+}
+function createWarpRings(){
+  for(let i=0;i<4;i++){
+    setTimeout(()=>{
+      const ring = document.createElement('div');
+      ring.className = "warp-ring";
+      warpUniverse.appendChild(ring);
+      setTimeout(()=>ring.remove(), 2500);
+    }, 900 + i*400);
+  }
+}
+function createWarpStars(){
+  const w = window.innerWidth, h = window.innerHeight;
+  for(let i=0;i<380;i++){
+    setTimeout(()=>{
+      const star = document.createElement('div');
+      star.className = "warp-star";
+      const colors = ["#fff","#e0f7ff","#ffb4fa","#fff700","#ffde8d"];
+      star.style.background = colors[Math.floor(Math.random()*colors.length)];
+      const size = Math.random()*2.1 + 0.6;
+      star.style.width = size+"px";
+      star.style.height = size+"px";
+      const angle = Math.random()*2*Math.PI;
+      const maxDist = Math.max(w,h) * 1.15 + 220;
+      const dist = maxDist * (0.7 + 0.3*Math.random());
+      const x = Math.cos(angle) * dist;
+      const y = Math.sin(angle) * dist;
+      star.style.left = (w/2 - size/2) + "px";
+      star.style.top = (h/2 - size/2) + "px";
+      star.style.opacity = .66 + Math.random()*0.34;
+      star.animate([
+        { transform:"scale(0.2)", opacity:0 },
+        { transform:`translate(${x*0.5}px,${y*0.5}px) scale(1.4)`, opacity:1, offset:0.5 },
+        { transform:`translate(${x}px,${y}px) scale(0.5)`, opacity:0 }
+      ],{
+        duration: 4200 + Math.random()*600,
+        easing:'cubic-bezier(.9,0,.5,1)',
+        fill:'forwards'
+      });
+      warpUniverse.appendChild(star);
+      setTimeout(()=>star.remove(), 5200+Math.random()*300);
+    }, Math.random()*900);
+  }
+}
+const nebulaColors = [
+  "#ffb4fa","#e0b0ff","#c472ff","#d6b8ff","#ffde8d","#ffc7e7","#f6e5ff"
+];
+const bgNebula = document.getElementById('bgNebula');
+for(let i=0;i<6;i++){
+  const n = document.createElement('div');
+  n.className = "nebula";
+  n.style.width = (340+Math.random()*320)+"px";
+  n.style.height = (300+Math.random()*260)+"px";
+  n.style.left = (Math.random()*92)+"vw";
+  n.style.top = (Math.random()*90)+"vh";
+  n.style.background = `radial-gradient(circle, ${nebulaColors[i%nebulaColors.length]} 0%,#fff0 90%)`;
+  n.style.animationDelay = `${Math.random()*9}s`;
+  bgNebula.appendChild(n);
+}
+let stars = [];
+function createParallaxStars(){
+  for(let i=0;i<77;i++){
+    const s = document.createElement('div');
+    s.className = "starParallax";
+    const size = Math.random()*2.2 + 1.1;
+    s.style.width = size+"px";
+    s.style.height = size+"px";
+    s.dataset.baseX = Math.random()*window.innerWidth;
+    s.dataset.baseY = Math.random()*window.innerHeight;
+    s.style.left = s.dataset.baseX+"px";
+    s.style.top = s.dataset.baseY+"px";
+    if(Math.random()<.11) s.classList.add('bright');
+    bgNebula.appendChild(s);
+    stars.push(s);
+  }
+}
+createParallaxStars();
+document.body.addEventListener("mousemove", e=>{
+  for(const s of stars){
+    const depth = s.classList.contains('bright') ? 24 : 60;
+    const bx = parseFloat(s.dataset.baseX), by = parseFloat(s.dataset.baseY);
+    s.style.left = bx + (e.clientX-window.innerWidth/2)/depth + "px";
+    s.style.top = by + (e.clientY-window.innerHeight/2)/depth + "px";
+  }
+});
+function randomShootingStar(){
+  if(Math.random()<.61){
+    const s = document.createElement('div');
+    s.className = "shootingStar";
+    const startX = Math.random()*window.innerWidth*0.9 + 20;
+    const startY = Math.random()*window.innerHeight*0.38 + 20;
+    s.style.left = startX+"px";
+    s.style.top = startY+"px";
+    s.style.opacity = 0.77 + Math.random()*0.23;
+    document.body.appendChild(s);
+    s.animate([
+      {transform:"scale(1)", opacity:1},
+      {transform:"translate(90px,160px) scale(0.7)", opacity:0.1}
+    ],{
+      duration:1200+Math.random()*900, fill:'forwards', easing:'ease-in'
+    });
+    setTimeout(()=>s.remove(), 2050);
+  }
+  setTimeout(randomShootingStar, Math.random()*1900+700);
+}
+randomShootingStar();
+function showKarikatur(){ document.getElementById('karikatur').style.display=''; }
+const msgBoard = document.getElementById('msgBoard');
+function showMessage(){
+  const idx = Math.floor(Math.random()*mesajlar.length);
+  const newMsg = document.createElement('div');
+  newMsg.className = "messageMove";
+  newMsg.innerHTML = mesajlar[idx];
+  msgBoard.appendChild(newMsg);
+  setTimeout(()=>newMsg.remove(), 15000);
+}
+const surpriseMessage = document.getElementById('surpriseMessage');
+const heartRainDiv = document.getElementById('heartRain');
+function showSurprise(){
+  const idx = Math.floor(Math.random()*surpriseList.length);
+  surpriseMessage.innerHTML = surpriseList[idx];
+  surpriseMessage.style.display = 'block';
+  heartRain();
+  for(let i=0;i<12;i++){
+    setTimeout(()=>{
+      const star = document.createElement('div');
+      star.textContent = "⭐";
+      star.style.position = "fixed";
+      star.style.left = (Math.random()*100)+"vw";
+      star.style.top = (Math.random()*100)+"vh";
+      star.style.fontSize = (24+Math.random()*32)+"px";
+      star.style.opacity = 0.6 + Math.random()*0.4;
+      star.style.pointerEvents = "none";
+      star.style.zIndex = 3500;
+      star.style.transition = "opacity 2.5s";
+      document.body.appendChild(star);
+      setTimeout(()=>{star.style.opacity=0;}, 1200);
+      setTimeout(()=>star.remove(),2300+Math.random()*300);
+    }, Math.random()*900);
+  }
+  const bigHeart = document.createElement('div');
+  bigHeart.innerHTML = "❤️";
+  bigHeart.style.position = "fixed";
+  bigHeart.style.left = "50%";
+  bigHeart.style.top = "52%";
+  bigHeart.style.transform = "translate(-50%,-50%) scale(0.6)";
+  bigHeart.style.fontSize = "6vw";
+  bigHeart.style.zIndex = 4000;
+  bigHeart.style.pointerEvents = "none";
+  bigHeart.style.transition = "transform 0.5s, opacity 0.6s";
+  document.body.appendChild(bigHeart);
+  setTimeout(()=>{bigHeart.style.transform="translate(-50%,-50%) scale(1.1)";},30);
+  setTimeout(()=>{bigHeart.style.opacity=0;},1800);
+  setTimeout(()=>bigHeart.remove(),2600);
+  setTimeout(()=>{surpriseMessage.style.display='none';}, 3700);
+}
+function heartRain(){
+  heartRainDiv.innerHTML = '';
+  for(let i=0; i<28; i++){
+    setTimeout(()=>{
+      const heart = document.createElement('div');
+      heart.style.position = 'fixed';
+      heart.style.left = (Math.random()*96)+'vw';
+      heart.style.top = '-50px';
+      heart.style.fontSize = (24+Math.random()*38)+'px';
+      heart.style.opacity = Math.random()*0.3 + 0.7;
+      heart.innerHTML = '<span style="color:#ff70d6;">♥️</span>';
+      heart.style.pointerEvents = 'none';
+      heart.style.zIndex = 3000;
+      document.getElementById('heartRain').appendChild(heart);
+      heart.animate([
+        {transform:`translateY(0) scale(1)`},
+        {transform:`translateY(${window.innerHeight+100}px) scale(${1.1+Math.random()*0.5})`}
+      ],{duration: 1800+Math.random()*900, easing:'linear', fill:'forwards'});
+      setTimeout(()=>heart.remove(), 2100+Math.random()*300);
+    }, Math.random()*900);
+  }
+}
+function showStars() {
+  for(let i=0;i<18;i++){
+    setTimeout(()=>{
+      const star = document.createElement('div');
+      star.textContent = "✨";
+      star.style.position = "fixed";
+      star.style.left = (Math.random()*95)+"vw";
+      star.style.top = (Math.random()*90)+"vh";
+      star.style.fontSize = (22+Math.random()*28)+"px";
+      star.style.opacity = 0.7 + Math.random()*0.3;
+      star.style.pointerEvents = "none";
+      star.style.zIndex = 3500;
+      document.body.appendChild(star);
+      setTimeout(()=>{star.style.opacity=0;}, 1200);
+      setTimeout(()=>star.remove(),2000+Math.random()*400);
+    }, Math.random()*700);
+  }
+  surpriseMessage.innerHTML = '✨ Gökyüzündeki bütün yıldızlar, bu gece senin için parlıyor. <br> Çünkü benim gökyüzümde en parlak yıldız sensin Yağmur!';
+  surpriseMessage.style.display = 'block';
+  setTimeout(()=>{surpriseMessage.style.display='none';}, 3600);
+}
+function makeWish() {
+  const idx = Math.floor(Math.random()*wishList.length);
+  surpriseMessage.innerHTML = wishList[idx];
+  surpriseMessage.style.display = 'block';
+  for(let i=0;i<8;i++){
+    setTimeout(()=>{
+      const star = document.createElement('div');
+      star.textContent = "🌠";
+      star.style.position = "fixed";
+      star.style.left = (Math.random()*96)+"vw";
+      star.style.top = (Math.random()*40)+"vh";
+      star.style.fontSize = (28+Math.random()*32)+"px";
+      star.style.opacity = 0.75 + Math.random()*0.2;
+      star.style.pointerEvents = "none";
+      star.style.zIndex = 3700;
+      document.body.appendChild(star);
+      setTimeout(()=>{star.style.opacity=0;}, 1100);
+      setTimeout(()=>star.remove(),1700+Math.random()*200);
+    }, Math.random()*400);
+  }
+  setTimeout(()=>{surpriseMessage.style.display='none';}, 3700);
+}
+// --- MÜZİK SEÇİMİ ---
+const musicEls = [
+  document.getElementById('bgMusic'),
+  document.getElementById('bgMusic2'),
+  document.getElementById('bgMusic3')
+];
+function playMusic(idx){
+  idx = (typeof idx==="number"? idx : parseInt(document.getElementById('musicSelect').selectedIndex));
+  for(let i=0;i<musicEls.length;i++){
+    musicEls[i].pause();
+    musicEls[i].currentTime = 0;
+  }
+  musicEls[idx].play();
+}
+document.getElementById('musicSelect').addEventListener('change',function(){
+  playMusic(parseInt(this.selectedIndex));
+});
+</script>
+</body>
+</html>
